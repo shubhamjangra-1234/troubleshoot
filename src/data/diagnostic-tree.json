@@ -1,0 +1,384 @@
+{
+  "machines": [
+    {
+      "id": "imm-eng-01",
+      "name": "Engel Victory 120",
+      "type": "hydraulic",
+      "location": "Line A - Bay 1",
+      "spec": "1200 kN Clamping Force, 45mm Screw Diameter"
+    },
+    {
+      "id": "imm-arbg-02",
+      "name": "Arburg Allrounder 370",
+      "type": "electric",
+      "location": "Line B - Bay 3",
+      "spec": "700 kN Clamping Force, 30mm Screw Diameter"
+    },
+    {
+      "id": "imm-hask-03",
+      "name": "Husky HyPET 400",
+      "type": "hybrid",
+      "location": "Line C - Bay 2",
+      "spec": "4000 kN Clamping Force, High-Speed Preform"
+    }
+  ],
+  "problems": [
+    {
+      "id": "defect-short-shot",
+      "name": "Short Shot / Incomplete Cavity Fill",
+      "severity": "High",
+      "description": "Observed incomplete moulding parts or missing edges. Material is freezing before filling the full cavity volume.",
+      "startNodeId": "short-shot-cushion-check"
+    },
+    {
+      "id": "defect-mould-open-fail",
+      "name": "Mould Not Opening / Clamp Bind",
+      "severity": "Critical",
+      "description": "Clamping unit fails to move to open limit switch. High tonnage lock or mechanical binder suspect.",
+      "startNodeId": "mould-open-valve-check"
+    },
+    {
+      "id": "defect-sink-marks",
+      "name": "Sink Marks / Surface Indentations",
+      "severity": "Medium",
+      "description": "Depressions on the surface of the moulded part, typically near thick wall sections due to localized shrinkage.",
+      "startNodeId": "sink-marks-cushion-check"
+    }
+  ],
+  "nodes": {
+    "short-shot-cushion-check": {
+      "id": "short-shot-cushion-check",
+      "question": "Is the remaining screw cushion size within normal limits (5.0mm - 12.0mm)?",
+      "hint": "Check the PLC screen position monitor at injection hold phase termination. If cushion is zero, the screw is hitting mechanical zero and cannot pack the cavity.",
+      "telemetryKey": "cushion_size",
+      "telemetryUnit": "mm",
+      "targetRange": { "min": 5.0, "max": 12.0 },
+      "yesRoute": "short-shot-temp-check",
+      "noRoute": "short-shot-feed-check"
+    },
+    "short-shot-temp-check": {
+      "id": "short-shot-temp-check",
+      "question": "Is the nozzle heater barrel temperature matching target (220°C - 240°C)?",
+      "hint": "Check if cold material plugs in the nozzle tip are causing premature freezing of the flow front.",
+      "telemetryKey": "barrel_temp",
+      "telemetryUnit": "°C",
+      "targetRange": { "min": 220.0, "max": 240.0 },
+      "yesRoute": "short-shot-pressure-check",
+      "noRoute": "short-shot-adjust-heaters"
+    },
+    "short-shot-pressure-check": {
+      "id": "short-shot-pressure-check",
+      "question": "Is peak injection pressure during filling >= 140 bar?",
+      "hint": "Low fill pressure indicates drag or flow resistance restriction. Check if fill profile pressure limit is clipping the actual injection response.",
+      "telemetryKey": "injection_pressure",
+      "telemetryUnit": "bar",
+      "targetRange": { "min": 140.0, "max": 200.0 },
+      "yesRoute": "short-shot-venting-check",
+      "noRoute": "short-shot-increase-pressure"
+    },
+    "short-shot-venting-check": {
+      "id": "short-shot-venting-check",
+      "question": "Is the mould cavity venting clear of burnt polymer deposits?",
+      "hint": "Gas entrapment acts as a pneumatic barrier preventing material entry. Check venting channels on the parting line.",
+      "telemetryKey": "vent_backpressure",
+      "telemetryUnit": "bar",
+      "targetRange": { "min": 0.0, "max": 4.5 },
+      "yesRoute": "short-shot-gate-freeze",
+      "noRoute": "short-shot-clean-vents"
+    },
+    "short-shot-feed-check": {
+      "id": "short-shot-feed-check",
+      "question": "Is the feed throat cooling water flowing and throat temperature <= 35°C?",
+      "hint": "High feed throat temperatures cause raw material granules to melt prematurely and bridge in the hopper neck.",
+      "telemetryKey": "feed_throat_temp",
+      "telemetryUnit": "°C",
+      "targetRange": { "min": 15.0, "max": 35.0 },
+      "yesRoute": "short-shot-increase-dosage",
+      "noRoute": "short-shot-clean-throat"
+    },
+    "short-shot-adjust-heaters": {
+      "id": "short-shot-adjust-heaters",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Adjust Nozzle Heater Band Profile",
+        "description": "Nozzle temperature is below fluidization target. This causes polymer crystallization in the nozzle tip.",
+        "steps": [
+          "Check nozzle band thermocouple contacts and wiring.",
+          "Verify heater band resistance to detect element burnout.",
+          "Increase nozzle controller setpoint by +10°C and wait for saturation stabilization.",
+          "Purge cold slug manually before restarting cycle run."
+        ]
+      }
+    },
+    "short-shot-increase-pressure": {
+      "id": "short-shot-increase-pressure",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Increase Injection Hydraulic Pressure Limit",
+        "description": "Injection fill stroke is pressure-limited, resulting in premature speed decay.",
+        "steps": [
+          "Increase injection pressure limit on page 2 of the PLC controller screen to 160 bar.",
+          "Check non-return valve ring check clearance for material backflow.",
+          "Ensure V/P transfer transition position is set correctly (e.g. at 15mm cushion threshold)."
+        ]
+      }
+    },
+    "short-shot-clean-vents": {
+      "id": "short-shot-clean-vents",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Clean Mould Parting Line Gas Vents",
+        "description": "Entrapped gas cannot escape, compressing and fighting the fill stroke.",
+        "steps": [
+          "Shut down injection unit retract slide.",
+          "Use a soft brass brush and mould release cleaner to clear gas vents on both cavities.",
+          "Inspect ejector pin clearances for polymer gas scaling."
+        ]
+      }
+    },
+    "short-shot-gate-freeze": {
+      "id": "short-shot-gate-freeze",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Modify Clamping Velocity & Gate Thermal Balance",
+        "description": "Material is freezing at the cavity gate entrance before cavity filling finishes.",
+        "steps": [
+          "Increase injection velocity profile to push plastic past the gate faster.",
+          "Increase mould core temperature controller by +5°C.",
+          "Verify hot runner nozzle controller zone 4 isn't cycling off."
+        ]
+      }
+    },
+    "short-shot-increase-dosage": {
+      "id": "short-shot-increase-dosage",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Adjust Dosage Stroke and Decompression Volume",
+        "description": "Insufficient melt volume inside the barrel head reservoir.",
+        "steps": [
+          "Increase dosage (feed) stroke by +5.0mm on the PLC controller.",
+          "Adjust screw backpressure to 10 bar during recovery to enhance plasticizing consistency.",
+          "Ensure decompression pull-back is set to 4mm to prevent drooling."
+        ]
+      }
+    },
+    "short-shot-clean-throat": {
+      "id": "short-shot-clean-throat",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Clear Feed Throat Bridging & Open Cooling Valve",
+        "description": "Feed throat heating has caused resin granules to stick together, blocking the feed path.",
+        "steps": [
+          "Isolate material hopper slider gate and slide back hopper assembly.",
+          "Remove bridged feed granules using a plastic rod. (Never use metal scrapers inside throat).",
+          "Inspect feed throat cooling water return line for calcification blockage.",
+          "Increase cooling water valve flow until return water temperature feels lukewarm."
+        ]
+      }
+    },
+    "mould-open-valve-check": {
+      "id": "mould-open-valve-check",
+      "question": "Is the opening proportional valve receiving control signal (PLC output active >= 60%)?",
+      "hint": "Check the PLC analog outputs page. A command signal below 60% indicates the PLC is intentionally restricting speed due to interlocks.",
+      "telemetryKey": "clamp_signal",
+      "telemetryUnit": "%",
+      "targetRange": { "min": 60.0, "max": 100.0 },
+      "yesRoute": "mould-open-pressure-check",
+      "noRoute": "mould-open-plc-interlock"
+    },
+    "mould-open-pressure-check": {
+      "id": "mould-open-pressure-check",
+      "question": "Is system hydraulic pressure during opening stroke reaching >= 120 bar?",
+      "hint": "Observe the clamp opening pressure transducer gauge. Low pressure means fluid is bypassing or the pump is unloaded.",
+      "telemetryKey": "hydraulic_pressure",
+      "telemetryUnit": "bar",
+      "targetRange": { "min": 120.0, "max": 210.0 },
+      "yesRoute": "mould-open-mechanical-check",
+      "noRoute": "mould-open-pump-check"
+    },
+    "mould-open-mechanical-check": {
+      "id": "mould-open-mechanical-check",
+      "question": "Is the toggle clamp lubrication system pressurized and distributing grease?",
+      "hint": "Check the automatic lube pump timer and pressure gauge. Toggle link starvation causes seizure.",
+      "telemetryKey": "lube_pressure",
+      "telemetryUnit": "bar",
+      "targetRange": { "min": 15.0, "max": 35.0 },
+      "yesRoute": "mould-open-decrease-tonnage",
+      "noRoute": "mould-open-grease-service"
+    },
+    "mould-open-plc-interlock": {
+      "id": "mould-open-plc-interlock",
+      "question": "Are safety gates physically closed and interlock switch LEDs active?",
+      "hint": "Check door limit switches and safety relay modules. If safety gate circuits are open, clamp output is inhibited.",
+      "telemetryKey": "safety_gate_status",
+      "telemetryUnit": "state",
+      "targetRange": { "min": 1.0, "max": 1.0 },
+      "yesRoute": "mould-open-valve-solenoid",
+      "noRoute": "mould-open-close-gates"
+    },
+    "mould-open-decrease-tonnage": {
+      "id": "mould-open-decrease-tonnage",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Decrease Clamping Tonnage Setting",
+        "description": "Mould is mechanically locked due to excessive clamp tonnage and high thermal mould expansion.",
+        "steps": [
+          "Relieve system pressure and override clamp stroke manually.",
+          "Decrease clamp close target tonnage setting by 15%.",
+          "Back off tie-bar adjusting nuts slightly if mould remains stuck.",
+          "Check temperature settings of the mould core/cavity to verify cooling circuits are active."
+        ]
+      }
+    },
+    "mould-open-grease-service": {
+      "id": "mould-open-grease-service",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Service Toggle Linkage and Lubrication Pump",
+        "description": "Mechanical toggle pins are binding due to dry friction wear.",
+        "steps": [
+          "Check central grease reservoir tank level and fill if low.",
+          "Trigger a manual lubrication cycle via the PLC diagnostic override button.",
+          "Verify grease flows through all distributors to toggle bushes.",
+          "Replace worn grease distribution flexible hoses."
+        ]
+      }
+    },
+    "mould-open-pump-check": {
+      "id": "mould-open-pump-check",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Inspect Hydraulic Pump and Relief Valve",
+        "description": "Insufficient pressure generation is preventing the clamp cylinder from breaking lock.",
+        "steps": [
+          "Verify pump motor direction and coupling.",
+          "Check clamp opening proportional pressure relief valve solenoid coil resistance.",
+          "Inspect hydraulic fluid level and check filters for bronze particle debris."
+        ]
+      }
+    },
+    "mould-open-valve-solenoid": {
+      "id": "mould-open-valve-solenoid",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Replace Opening Proportional Directional Solenoid",
+        "description": "Electric signal is sent by the PLC, but the physical spool valve is sticking.",
+        "steps": [
+          "Measure electrical current (mA) on the valve coil connector to verify PLC driver output.",
+          "If driver output is present, isolate hydraulics, drain valve pilot block, and replace directional valve solenoid coil.",
+          "Check valve spool for mechanical binding by manually pushing the emergency override pin."
+        ]
+      }
+    },
+    "mould-open-close-gates": {
+      "id": "mould-open-close-gates",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Align Door Switches and Reset Safety Circuit",
+        "description": "Open safety door signals are blocking the hydraulic clamp pilot manifold.",
+        "steps": [
+          "Physically shut the operator-side safety gate.",
+          "Check limit switch mechanical roller plungers for correct engagement depth.",
+          "Reset safety gate relay module in the electrical cabinet. Check for red error indicators."
+        ]
+      }
+    },
+    "sink-marks-cushion-check": {
+      "id": "sink-marks-cushion-check",
+      "question": "Is the remaining screw cushion size >= 4.0mm during holding phase?",
+      "hint": "Cushion size determines if there is enough material to pack the shrinkage. Zero cushion means screw bottomed out.",
+      "telemetryKey": "cushion_size",
+      "telemetryUnit": "mm",
+      "targetRange": { "min": 4.0, "max": 10.0 },
+      "yesRoute": "sink-marks-hold-time",
+      "noRoute": "sink-marks-increase-dosage"
+    },
+    "sink-marks-hold-time": {
+      "id": "sink-marks-hold-time",
+      "question": "Is hold pressure active time >= 8.0 seconds?",
+      "hint": "Melt must be held under pressure until gate freeze-off occurs. Premature pressure decay causes melt to flow back out.",
+      "telemetryKey": "cycle_time",
+      "telemetryUnit": "s",
+      "targetRange": { "min": 8.0, "max": 40.0 },
+      "yesRoute": "sink-marks-mould-temp",
+      "noRoute": "sink-marks-increase-hold"
+    },
+    "sink-marks-mould-temp": {
+      "id": "sink-marks-mould-temp",
+      "question": "Is the mould cooling water return temperature <= 28°C?",
+      "hint": "High mould temperatures keep the outer skin too soft, letting internal shrinkage pull the surface inwards.",
+      "telemetryKey": "mould_temp",
+      "telemetryUnit": "°C",
+      "targetRange": { "min": 10.0, "max": 28.0 },
+      "yesRoute": "sink-marks-increase-gate",
+      "noRoute": "sink-marks-adjust-chiller"
+    },
+    "sink-marks-increase-dosage": {
+      "id": "sink-marks-increase-dosage",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Increase Shot Dosage and Verify Check Valve",
+        "description": "Insufficient cushion prevents compaction transfer.",
+        "steps": [
+          "Increase shot size setpoint by 3mm.",
+          "Check non-return valve assembly for wear. Replace ring check if backflow is observed during hold.",
+          "Reduce decompression distance to prevent air suction."
+        ]
+      }
+    },
+    "sink-marks-increase-hold": {
+      "id": "sink-marks-increase-hold",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Extend Holding Time and Holding Pressure",
+        "description": "Plastic gate is freezing before packing is completed, or holding pressure is cut off too early.",
+        "steps": [
+          "Increase hold time from active value to 12.0 seconds.",
+          "Increase holding pressure level by 10 bar.",
+          "Check gate thickness in mould design if sink marks persist near gates."
+        ]
+      }
+    },
+    "sink-marks-adjust-chiller": {
+      "id": "sink-marks-adjust-chiller",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Lower Chiller Temperature & Clean Cooling Lines",
+        "description": "Inadequate heat dissipation keeps mould surfaces hot, failing to freeze the part skin rapidly.",
+        "steps": [
+          "Lower mould chiller output setpoint to 15°C.",
+          "Verify flow rate through the bubblers and cooling lines (check flow meters).",
+          "Acid-flush cooling channels to remove rust/scale deposits."
+        ]
+      }
+    },
+    "sink-marks-increase-gate": {
+      "id": "sink-marks-increase-gate",
+      "question": "Resolution Node reached.",
+      "isTerminal": true,
+      "resolution": {
+        "title": "Optimize Injection Velocity and Gate Sizing",
+        "description": "Melt temperature at thick locations is dropping too quickly before holding pressure can pack it.",
+        "steps": [
+          "Adjust injection fill profile to speed up filling through the gate.",
+          "Increase nozzle tip temperature by +5°C to offset shear heating loss.",
+          "If parts continue to sink, physical enlargement of the gate land may be required to delay freeze-off."
+        ]
+      }
+    }
+  }
+}

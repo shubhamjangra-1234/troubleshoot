@@ -1,0 +1,660 @@
+{
+  "project": "FUTech Injection Moulding Machine Troubleshooting System",
+  "version": "1.0.0",
+  "lastUpdated": "2026-05-19",
+  "machineModels": [
+    "Forza",
+    "Xenon"
+  ],
+  "troubleshootingData": [
+    {
+      "id": 1,
+      "observation": "Mould Not Opening",
+      "applicableTo": ["Forza"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "PLC Setting is Incorrect",
+              "diagnosticChecks": [
+                "Check if pressure is set low and required pressure for mould opening is high",
+                "Check if entered position is incorrect"
+              ],
+              "resolution": [
+                "Set proper parameters in the HMI"
+              ]
+            },
+            {
+              "possibleCause": "No Output Signal",
+              "diagnosticChecks": [
+                "Check light on solenoid coil",
+                "Check output voltage on PLC motherboard"
+              ],
+              "resolution": [
+                "Find the reason for no PLC output and resolve it"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Opening / Closing Valve Stuck",
+              "diagnosticChecks": [
+                "Perform opening function and check system pressure gauge",
+                "Detach rapid rods from moving platen",
+                "Press mould open button and observe rod movement"
+              ],
+              "resolution": [
+                "Clean mould opening / closing valve properly"
+              ]
+            },
+            {
+              "possibleCause": "Prefill Valve Stuck",
+              "diagnosticChecks": [
+                "Check whether rapid rod moves back",
+                "Check pressure gauge on prefill cylinder"
+              ],
+              "resolution": [
+                "Clean prefill valve"
+              ]
+            },
+            {
+              "possibleCause": "Poppet Issue",
+              "diagnosticChecks": [
+                "Check whether poppet is up or down"
+              ],
+              "resolution": [
+                "If down, check for broken rod"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "observation": "Locking Drops Immediately",
+      "applicableTo": ["Forza"],
+      "categories": [
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Check Valve Stuck",
+              "diagnosticChecks": [
+                "Check prefill cylinder pressure after locking",
+                "Verify check valve operation"
+              ],
+              "resolution": [
+                "Open and clean check valve carefully",
+                "Check prefill cylinder condition"
+              ]
+            },
+            {
+              "possibleCause": "Prefill Cylinder Issue",
+              "diagnosticChecks": [
+                "Check piston seal condition",
+                "Check cylinder scratches or dents"
+              ],
+              "resolution": [
+                "Replace seals, piston, or cylinder as required"
+              ]
+            },
+            {
+              "possibleCause": "Prefill Block Poppet Issue",
+              "diagnosticChecks": [
+                "Open drain and suction cylinder below prefill block",
+                "Observe oil leakage"
+              ],
+              "resolution": [
+                "Replace O-rings or poppet"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "observation": "Ejector Not Working",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Mechanical Checks",
+          "issues": [
+            {
+              "possibleCause": "Linear Scale Rod Issue",
+              "diagnosticChecks": [
+                "Check mounting of linear scale rod on ejector plate"
+              ],
+              "resolution": [
+                "Mount rod properly"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Wiring Issue",
+              "diagnosticChecks": [
+                "Check ejector display positions",
+                "Check time mode operation"
+              ],
+              "resolution": [
+                "Trace and correct wiring"
+              ]
+            },
+            {
+              "possibleCause": "Linear Scale Issue",
+              "diagnosticChecks": [
+                "Check linear scale condition",
+                "Check resistance and input/output voltage"
+              ],
+              "resolution": [
+                "Replace linear scale if damaged"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Ejector Valve Stuck",
+              "diagnosticChecks": [
+                "Check pressure gauge pressure"
+              ],
+              "resolution": [
+                "Clean ejector valve and reassemble"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "observation": "Mould Height Alarm",
+      "applicableTo": ["Forza"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Improper Earthing",
+              "diagnosticChecks": [
+                "Check machine earthing",
+                "Check linear scale earthing terminal"
+              ],
+              "resolution": [
+                "Correct machine earthing",
+                "Trace and resolve linear scale earthing issue"
+              ]
+            },
+            {
+              "possibleCause": "Loose Connections",
+              "diagnosticChecks": [
+                "Check tightness of linear scale wiring"
+              ],
+              "resolution": [
+                "Tighten all wires"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Mechanical Checks",
+          "issues": [
+            {
+              "possibleCause": "Loose Assembly",
+              "diagnosticChecks": [
+                "Check linear scale tightening",
+                "Check rod tightening",
+                "Check platen gap",
+                "Check tie bar tightness"
+              ],
+              "resolution": [
+                "Tighten linear scale",
+                "Tighten tie bars with proper parallelism"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "observation": "Auto Adjust Not Working",
+      "applicableTo": ["Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Proximity Sensor Issue",
+              "diagnosticChecks": [
+                "Check adjust pulse in adjust page",
+                "Check sensor wiring",
+                "Check grease on gear nuts",
+                "Check sensor alignment"
+              ],
+              "resolution": [
+                "Clean grease",
+                "Set proximity sensor correctly",
+                "Correct wiring"
+              ]
+            },
+            {
+              "possibleCause": "Wrong Parameters Issue",
+              "diagnosticChecks": [
+                "Check mould closing time",
+                "Check mould opening position"
+              ],
+              "resolution": [
+                "Set mould closing time to 2 sec",
+                "Set mould opening position to 15 mm"
+              ]
+            },
+            {
+              "possibleCause": "Adjust Factor Calibration Issue",
+              "diagnosticChecks": [
+                "Check adjust factor value"
+              ],
+              "resolution": [
+                "Recalibrate adjust factor"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "observation": "Abnormal Sound During Mould Movement",
+      "applicableTo": ["Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Wrong Parameters Issue",
+              "diagnosticChecks": [
+                "Check mould page parameter settings"
+              ],
+              "resolution": [
+                "Set proper mould parameters"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Lubrication Checks",
+          "issues": [
+            {
+              "possibleCause": "Dry Movements",
+              "diagnosticChecks": [
+                "Check lubrication pump",
+                "Check lubricant flow on tie bars and toggles"
+              ],
+              "resolution": [
+                "Ensure lubrication pump operation",
+                "Clean blocked lubrication lines"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Mechanical Checks",
+          "issues": [
+            {
+              "possibleCause": "Wear and Tear",
+              "diagnosticChecks": [
+                "Check scratches on tie bar",
+                "Check platen parallelism",
+                "Check moving platen gap"
+              ],
+              "resolution": [
+                "Perform parallelism properly",
+                "Adjust platen gaps equally"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "observation": "Heat Increasing Above Set",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Thermocouple Issue",
+              "diagnosticChecks": [
+                "Swap thermocouple wires with another zone"
+              ],
+              "resolution": [
+                "Replace thermocouple if needed"
+              ]
+            },
+            {
+              "possibleCause": "SSR Issue",
+              "diagnosticChecks": [
+                "Check SSR amperes after heat reaches set value"
+              ],
+              "resolution": [
+                "Replace SSR"
+              ]
+            },
+            {
+              "possibleCause": "Production Issue",
+              "diagnosticChecks": [
+                "Check SSR output command",
+                "Check charging and back pressure settings"
+              ],
+              "resolution": [
+                "Correct PLC program",
+                "Adjust parameters properly"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Feed Line Cooling Issue",
+              "diagnosticChecks": [
+                "Check water input/output in feed throat line"
+              ],
+              "resolution": [
+                "Clean throat line and restore water flow"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "observation": "Charging Not Happening",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "No Output Signal",
+              "diagnosticChecks": [
+                "Check PLC output signal",
+                "Check charging valve input signal"
+              ],
+              "resolution": [
+                "Correct parameters",
+                "Repair PLC if needed"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Charging Valve Stuck",
+              "diagnosticChecks": [
+                "Press charging valve spool manually"
+              ],
+              "resolution": [
+                "Clean charging valve"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Mechanical Checks",
+          "issues": [
+            {
+              "possibleCause": "Screw Stuck",
+              "diagnosticChecks": [
+                "Check hydromotor rotation after decoupling"
+              ],
+              "resolution": [
+                "Inspect screw condition by removing from barrel"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "observation": "High Locking Time",
+      "applicableTo": ["Forza"],
+      "categories": [
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Leakage Issue",
+              "diagnosticChecks": [
+                "Check leakage in clamping side"
+              ],
+              "resolution": [
+                "Stop all leakage issues"
+              ]
+            },
+            {
+              "possibleCause": "Prefill Valve Stuck",
+              "diagnosticChecks": [
+                "Check prefill valve operation"
+              ],
+              "resolution": [
+                "Clean prefill valve"
+              ]
+            },
+            {
+              "possibleCause": "High Pressure Valve Stuck",
+              "diagnosticChecks": [
+                "Check high pressure valve operation"
+              ],
+              "resolution": [
+                "Clean high pressure valve"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "observation": "Current Leakage",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Improper Earthing",
+              "diagnosticChecks": [
+                "Check machine earthing",
+                "Check phase shorting with earth"
+              ],
+              "resolution": [
+                "Correct earthing",
+                "Resolve phase shorting"
+              ]
+            },
+            {
+              "possibleCause": "Wiring Issue",
+              "diagnosticChecks": [
+                "Check wiring looseness",
+                "Check wires damaged by mice"
+              ],
+              "resolution": [
+                "Reconnect and repair wiring"
+              ]
+            },
+            {
+              "possibleCause": "Servo Issue",
+              "diagnosticChecks": [
+                "Check servo drive or motor shorting"
+              ],
+              "resolution": [
+                "Repair or replace servo components"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "observation": "Linear Positions Not Visible",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Improper Earthing",
+              "diagnosticChecks": [
+                "Check machine earthing",
+                "Check linear scale earthing"
+              ],
+              "resolution": [
+                "Correct earthing issues"
+              ]
+            },
+            {
+              "possibleCause": "Wiring Issue",
+              "diagnosticChecks": [
+                "Check linear scale wiring connections"
+              ],
+              "resolution": [
+                "Correct wiring positions"
+              ]
+            },
+            {
+              "possibleCause": "Shorting Issue",
+              "diagnosticChecks": [
+                "Remove AI connections and reconnect one by one",
+                "Observe disturbed positions"
+              ],
+              "resolution": [
+                "Find and resolve shorting point"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "observation": "Clamp Opening Jerks",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Decompression Failure",
+              "diagnosticChecks": [
+                "Check decompression pressure"
+              ],
+              "resolution": [
+                "Correct decompression settings"
+              ]
+            },
+            {
+              "possibleCause": "Air Trapping",
+              "diagnosticChecks": [
+                "Check oil foaming in tank"
+              ],
+              "resolution": [
+                "Bleed oil lines properly"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Wrong Parameters Issue",
+              "diagnosticChecks": [
+                "Check mould opening and decompression settings"
+              ],
+              "resolution": [
+                "Set parameters for smooth opening"
+              ]
+            },
+            {
+              "possibleCause": "Program Issue",
+              "diagnosticChecks": [
+                "Check decompression voltage output"
+              ],
+              "resolution": [
+                "Correct PLC program"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "observation": "Insufficient Pressure",
+      "applicableTo": ["Forza", "Xenon"],
+      "categories": [
+        {
+          "type": "Electrical Checks",
+          "issues": [
+            {
+              "possibleCause": "Drive Issue",
+              "diagnosticChecks": [
+                "Check drive pressure",
+                "Check drive tuning"
+              ],
+              "resolution": [
+                "Tune drive properly",
+                "Replace transducer if required"
+              ]
+            },
+            {
+              "possibleCause": "PLC Issue",
+              "diagnosticChecks": [
+                "Check AO1 and AO0 voltage",
+                "Check output counts"
+              ],
+              "resolution": [
+                "Calibrate AO1 properly",
+                "Repair PLC if needed"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Hydraulic Checks",
+          "issues": [
+            {
+              "possibleCause": "Pump Issue",
+              "diagnosticChecks": [
+                "Check pump functioning"
+              ],
+              "resolution": [
+                "Replace pump"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
