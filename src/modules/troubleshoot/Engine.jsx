@@ -174,7 +174,14 @@ export default function TroubleshootEnginePage() {
                       <div className="space-y-2 pl-4">
                         {cat.issues.map((issue, issueIdx) => {
                           const completed = isIssueChecksCompleted(catIdx, issueIdx, issue)
-                          if (!completed) return null
+                          const hasAnyCheck = issue.diagnosticChecks.some((_, checkIdx) => 
+                            completedChecks[`${catIdx}_${issueIdx}_${checkIdx}`]
+                          )
+                          const isSelectedIssue = catIdx === activeCategoryIndex && (activeIssueIndex === null || issueIdx === activeIssueIndex)
+                          const hasAnyChecksOverall = Object.values(completedChecks).some(Boolean)
+                          const shouldShow = completed || hasAnyCheck || isSelectedIssue || !hasAnyChecksOverall
+
+                          if (!shouldShow) return null
                           return (
                             <div key={issueIdx} className="bg-slate-50 dark:bg-slate-950 p-4 rounded-lg border border-slate-200/50 dark:border-slate-800/80 space-y-2">
                               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block font-mono">
@@ -475,39 +482,33 @@ export default function TroubleshootEnginePage() {
                           </div>
 
                           {/* Corrective Resolution Steps */}
-                          {checksCompleted ? (
-                            <div className="border-l-4 border-yellow-500 bg-yellow-50/40 dark:bg-yellow-950/10 p-4 rounded-r-lg space-y-3">
-                              <div className="flex items-center gap-2 text-yellow-750 dark:text-yellow-450">
-                                <AlertTriangle className="h-4.5 w-4.5" />
-                                <span className="text-xs font-bold uppercase tracking-wide font-mono">
-                                  HMI Corrective Action Resolution
-                                </span>
-                              </div>
-                              <div className="space-y-1.5 pl-1.5">
-                                {issue.resolution.map((step, stepIdx) => (
-                                  <div key={stepIdx} className="flex gap-2 items-start text-xs font-sans text-slate-700 dark:text-slate-350">
-                                    <span className="font-bold text-yellow-600">{stepIdx + 1}.</span>
-                                    <span>{step}</span>
-                                  </div>
-                                ))}
-                              </div>
-                              <div className="pt-2">
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  iconLeft={CheckCircle2}
-                                  onClick={() => resolveSession(true)}
-                                  className="text-xs font-bold bg-yellow-600 hover:bg-yellow-750 border-yellow-650 hover:border-yellow-800 text-slate-950 hover:text-black"
-                                >
-                                  Mark Problem as Resolved
-                                </Button>
-                              </div>
+                          <div className="border-l-4 border-yellow-500 bg-yellow-50/40 dark:bg-yellow-950/10 p-4 rounded-r-lg space-y-3">
+                            <div className="flex items-center gap-2 text-yellow-750 dark:text-yellow-450">
+                              <AlertTriangle className="h-4.5 w-4.5" />
+                              <span className="text-xs font-bold uppercase tracking-wide font-mono">
+                                HMI Corrective Action Resolution
+                              </span>
                             </div>
-                          ) : (
-                            <div className="p-3 bg-slate-50 dark:bg-slate-950/80 border border-slate-200/40 dark:border-slate-800/40 rounded-lg text-[10.5px] leading-normal text-slate-450 dark:text-slate-500 font-mono">
-                              * Complete all checklist items above to verify this possible cause and unlock the corrective resolution plan.
+                            <div className="space-y-1.5 pl-1.5">
+                              {issue.resolution.map((step, stepIdx) => (
+                                <div key={stepIdx} className="flex gap-2 items-start text-xs font-sans text-slate-700 dark:text-slate-350">
+                                  <span className="font-bold text-yellow-600">{stepIdx + 1}.</span>
+                                  <span>{step}</span>
+                                </div>
+                              ))}
                             </div>
-                          )}
+                            <div className="pt-2">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                iconLeft={CheckCircle2}
+                                onClick={() => resolveSession(true)}
+                                className="text-xs font-bold bg-yellow-600 hover:bg-yellow-750 border-yellow-650 hover:border-yellow-800 text-slate-950 hover:text-black"
+                              >
+                                Mark Problem as Resolved
+                              </Button>
+                            </div>
+                          </div>
 
                         </div>
                       )}
@@ -536,6 +537,14 @@ export default function TroubleshootEnginePage() {
                   className="text-xs"
                 >
                   Export Log
+                </Button>
+                <Button
+                  variant="primary"
+                  iconLeft={CheckCircle2}
+                  onClick={() => resolveSession(true)}
+                  className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 border-emerald-600 hover:border-emerald-700 text-white"
+                >
+                  Mark Problem as Resolved
                 </Button>
               </div>
             </div>
